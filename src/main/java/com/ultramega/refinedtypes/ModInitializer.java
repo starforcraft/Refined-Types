@@ -408,9 +408,7 @@ public final class ModInitializer {
             RefinedStorageApi.INSTANCE.getImporterTransferStrategyRegistry().register(SOUL_ID, new SoulImporterTransferStrategyFactory());
             RefinedStorageApi.INSTANCE.getExporterTransferStrategyRegistry().register(SOUL_ID, new SoulExporterTransferStrategyFactory());
             RefinedStorageApi.INSTANCE.addExternalStorageProviderFactory(new SoulPlatformExternalStorageProviderFactory());
-            RefinedStorageNeoForgeApi.INSTANCE.addResourceHandlerExternalPatternSinkStrategyFactory(
-                SoulResource.class, SoulExternalPatternSinkStrategy::new
-            );
+            RefinedStorageNeoForgeApi.INSTANCE.addResourceHandlerExternalPatternSinkStrategyFactory(SoulResource.class, SoulExternalPatternSinkStrategy::new);
         }
 
         if (ModList.get().isLoaded("emi")) {

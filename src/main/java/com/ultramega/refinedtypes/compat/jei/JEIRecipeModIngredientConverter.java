@@ -22,7 +22,9 @@ public class JEIRecipeModIngredientConverter implements RecipeModIngredientConve
         if (ingredient instanceof TypeStack stack) {
             if (stack.type() == Types.FE.get()) {
                 return Optional.of(ENERGY_RESOURCE);
-            } else if (isIndustrialForegoingSoulsLoaded() && stack.type() == Types.SOUL.get()) {
+            } /*else if (stack.type() == Types.SOURCE.get()) {
+                return Optional.of(SOURCE_RESOURCE);
+            }*/ else if (isIndustrialForegoingSoulsLoaded() && stack.type() == Types.SOUL.get()) {
                 return Optional.of(SOUL_RESOURCE);
             }
         }

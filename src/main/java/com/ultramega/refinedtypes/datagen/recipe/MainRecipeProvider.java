@@ -36,8 +36,10 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
 import static com.ultramega.refinedtypes.RefinedTypesUtil.INDUSTRIAL_FOREGOING_SOULS;
+import static com.ultramega.refinedtypes.RefinedTypesUtil.THAUMATURGE;
 import static com.ultramega.refinedtypes.RefinedTypesUtil.createRefinedTypesIdentifier;
 import static com.ultramega.refinedtypes.RefinedTypesUtil.isIndustrialForegoingSoulsLoaded;
+import static com.ultramega.refinedtypes.RefinedTypesUtil.isThaumaturgeLoaded;
 
 public class MainRecipeProvider extends RecipeProvider {
     private static final TagKey<Item> SILICON = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "silicon"));
@@ -48,13 +50,16 @@ public class MainRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes() {
-        this.storageStuff();
-        this.storageUpgrades();
-        this.networkEnergizer();
+        this.energyStorage();
         if (isIndustrialForegoingSoulsLoaded()) {
             final RecipeOutput souls = this.output.withConditions(new ModLoadedCondition(INDUSTRIAL_FOREGOING_SOULS));
             new MainRecipeProvider(this.registries, souls).soulStorage();
         }
+        if (isThaumaturgeLoaded()) {
+            final RecipeOutput souls = this.output.withConditions(new ModLoadedCondition(THAUMATURGE));
+            new MainRecipeProvider(this.registries, souls).essentiaStorage();
+        }
+        this.networkEnergizer();
     }
 
     private void soulStorage() {
@@ -89,7 +94,7 @@ public class MainRecipeProvider extends RecipeProvider {
             Blocks::getSoulStorageBlock, "soul_storage_block_upgrade");
     }
 
-    private void storageStuff() {
+    private void energyStorage() {
         for (final EnergyStorageVariant variant : EnergyStorageVariant.values()) {
             if (variant == EnergyStorageVariant.CREATIVE) {
                 continue;
@@ -113,6 +118,13 @@ public class MainRecipeProvider extends RecipeProvider {
             this.registerUpgradePartRecipe(up.from(), up.to(), com.refinedmods.refinedstorage.common.content.Items.INSTANCE.getProcessor(up.processor()),
                 net.minecraft.world.item.Items.COPPER_BLOCK, up.upgradeBlock()));
 
+        this.storageUpgrades(EnergyStorageVariant.values(), Items::getEnergyStoragePart,
+            Items::getEnergyStorageDisk, "energy_storage_disk_upgrade");
+        this.storageUpgrades(EnergyStorageVariant.values(), Items::getEnergyStoragePart,
+            Blocks::getEnergyStorageBlock, "energy_storage_block_upgrade");
+    }
+
+    private void essentiaStorage() {
         for (final EssentiaStorageVariant variant : EssentiaStorageVariant.values()) {
             if (variant == EssentiaStorageVariant.CREATIVE) {
                 continue;
@@ -135,13 +147,6 @@ public class MainRecipeProvider extends RecipeProvider {
         essentiaUpgrades.forEach(up ->
             this.registerUpgradePartRecipe(up.from(), up.to(), com.refinedmods.refinedstorage.common.content.Items.INSTANCE.getProcessor(up.processor()),
                 TTItems.INGOT_THAUMIUM.get(), up.upgradeBlock()));
-    }
-
-    private void storageUpgrades() {
-        this.storageUpgrades(EnergyStorageVariant.values(), Items::getEnergyStoragePart,
-            Items::getEnergyStorageDisk, "energy_storage_disk_upgrade");
-        this.storageUpgrades(EnergyStorageVariant.values(), Items::getEnergyStoragePart,
-            Blocks::getEnergyStorageBlock, "energy_storage_block_upgrade");
 
         this.storageUpgrades(EssentiaStorageVariant.values(), Items::getEssentiaStoragePart,
             Items::getEssentiaStorageDisk, "essentia_storage_disk_upgrade");

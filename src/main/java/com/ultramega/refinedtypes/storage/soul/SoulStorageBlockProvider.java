@@ -22,7 +22,7 @@ public class SoulStorageBlockProvider implements StorageBlockProvider {
     public SoulStorageBlockProvider(final SoulStorageVariant variant) {
         this.variant = variant;
         this.displayName = RefinedTypesUtil.createRefinedTypesTranslation(
-            "item",
+            "block",
             String.format("%s_soul_storage_block", variant.getName())
         );
     }

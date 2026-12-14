@@ -68,7 +68,9 @@ public class JEIPlugin implements IModPlugin {
         public void render(final GuiGraphicsExtractor graphics, final TypeStack ingredient) {
             if (ingredient.type() == Types.FE.get()) {
                 RefinedStorageClientApi.INSTANCE.getResourceRendering(EnergyResource.class).render(ENERGY_RESOURCE, graphics, 0, 0);
-            } else if (isIndustrialForegoingSoulsLoaded() && ingredient.type() == Types.SOUL.get()) {
+            } /*else if (ingredient.type() == Types.SOURCE.get()) {
+                RefinedStorageClientApi.INSTANCE.getResourceRendering(SourceResource.class).render(SOURCE_RESOURCE, graphics, 0, 0);
+            }*/ else if (isIndustrialForegoingSoulsLoaded() && ingredient.type() == Types.SOUL.get()) {
                 RefinedStorageClientApi.INSTANCE.getResourceRendering(SoulResource.class).render(SOUL_RESOURCE, graphics, 0, 0);
             }
         }
@@ -90,6 +92,7 @@ public class JEIPlugin implements IModPlugin {
     public void registerIngredients(final IModIngredientRegistration registration) {
         final List<TypeStack> types = new ArrayList<>();
         types.add(new TypeStack(Types.FE.get(), 1));
+        //types.add(new TypeStack(Types.SOURCE.get(), FluidType.BUCKET_VOLUME));
         if (isIndustrialForegoingSoulsLoaded()) {
             types.add(new TypeStack(Types.SOUL.get(), 1));
         }

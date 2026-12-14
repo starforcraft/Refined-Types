@@ -1,4 +1,4 @@
-package com.ultramega.refinedtypes.mixin;
+package com.ultramega.refinedtypes.mixin.souls;
 
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterBlock;
 import com.refinedmods.refinedstorage.common.exporter.ExporterBlock;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(SoulPipeBlock.class)
-public class MixinSoulPipeBlock {
+public class SoulPipeBlockMixin {
     @Inject(method = "getConnectionType", at = @At("HEAD"), cancellable = true)
     protected void getConnectionType(final Level level,
                                      final BlockPos pos,

@@ -1,98 +1,76 @@
 package com.ultramega.refinedtypes.networkenergizer;
 
 import com.refinedmods.refinedstorage.api.core.Action;
+import com.refinedmods.refinedstorage.api.network.Network;
+import com.refinedmods.refinedstorage.api.network.energy.EnergyNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyProvider;
-import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
+import com.refinedmods.refinedstorage.api.network.impl.node.AbstractStorageContainerNetworkNode;
+import com.refinedmods.refinedstorage.api.network.impl.node.storage.StorageNetworkNode;
+import com.refinedmods.refinedstorage.api.network.node.GraphNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.storage.StorageNetworkComponent;
 import com.refinedmods.refinedstorage.api.storage.Actor;
-
-import org.jspecify.annotations.Nullable;
+import com.refinedmods.refinedstorage.api.storage.Storage;
 
 import static com.ultramega.refinedtypes.type.energy.EnergyResource.ENERGY_RESOURCE;
 
 public class NetworkEnergizerNetworkNode extends AbstractNetworkNode implements EnergyProvider {
-    // This energy storage kick-starts the network when loading into a world, preventing it from shutting down
-    // This ugly workaround is necessary because resources in the storage network are loaded after the network components receive any power.
-    // As a result, users effectively get a free 1k FE buffer, and once the network exceeds that amount,
-    // we have to pray to god that the disk drive initializes first before total energy usage surpasses the limit
-    @Nullable
-    private EnergyStorage energyStorage;
-
-    private long cachedStored;
-
-    public void updateStoredCache() {
-        this.cachedStored = this.getStoredUncached();
-    }
-
-    @Override
-    public void setActive(final boolean active) {
-        super.setActive(active);
-    }
-
-    private long getStoredUncached() {
-        if (!this.isActive()) {
-            return 0;
+    public static boolean canSelfStart(final StorageNetworkNode node,
+                                       final AbstractStorageContainerNetworkNode.Provider provider,
+                                       final long energyUsage) {
+        final Network network = node.getNetwork();
+        if (network == null || node.getStorageConfiguration().getAccessMode().isInsertOnly()) {
+            return false;
         }
 
-        if (this.network != null) {
-            final StorageNetworkComponent storageComponent = this.network.getComponent(StorageNetworkComponent.class);
-            long stored = storageComponent.get(ENERGY_RESOURCE);
-            if (stored <= 0 && this.energyStorage != null) {
-                stored = this.energyStorage.getStored();
+        final EnergyNetworkComponent energy = network.getComponent(EnergyNetworkComponent.class);
+        long remaining = energyUsage - energy.getStored();
+        if (remaining <= 0 || energy.getCapacity() == 0) {
+            return false;
+        }
+
+        // Inactive drives have resolved their disks but haven't exposed them to network storage yet.
+        for (int i = 0; i < node.getSize(); ++i) {
+            final Storage storage = provider.resolve(i).orElse(null);
+            if (storage == null) {
+                continue;
             }
-            return stored;
+            remaining -= storage.extract(ENERGY_RESOURCE, remaining, Action.SIMULATE, Actor.EMPTY);
+            if (remaining == 0) {
+                return network.getComponent(GraphNetworkComponent.class).getContainers().stream()
+                    .anyMatch(container -> container.getNode() instanceof NetworkEnergizerNetworkNode energizer && energizer.isActive());
+            }
         }
-
-        return 0;
+        return false;
     }
 
     @Override
     public long getStored() {
-        if (!this.isActive()) {
+        if (!this.isActive() || this.network == null) {
             return 0;
         }
 
-        return this.cachedStored;
+        // Read the network's resource index so a drive can pay for its first tick as soon as it activates.
+        return this.network.getComponent(StorageNetworkComponent.class).get(ENERGY_RESOURCE);
     }
 
     @Override
     public long getCapacity() {
-        if (!this.isActive()) {
-            return 0;
-        }
-
-        return Long.MAX_VALUE;
+        return this.isActive() ? Long.MAX_VALUE : 0;
     }
 
     @Override
     public long extract(final long amount) {
-        if (amount <= 0) {
+        if (amount <= 0 || !this.isActive() || this.network == null) {
             return 0;
         }
 
-        if (this.network != null) {
-            final StorageNetworkComponent storageComponent = this.network.getComponent(StorageNetworkComponent.class);
-            long extracted = storageComponent.extract(ENERGY_RESOURCE, amount, Action.EXECUTE, Actor.EMPTY);
-            if (extracted <= 0 && this.energyStorage != null) {
-                extracted = this.energyStorage.extract(amount, Action.EXECUTE);
-            }
-            if (extracted > 0) {
-                this.cachedStored = Math.max(0, this.cachedStored - extracted);
-            }
-
-            return extracted;
-        }
-
-        return 0;
+        return this.network.getComponent(StorageNetworkComponent.class)
+            .extract(ENERGY_RESOURCE, amount, Action.EXECUTE, Actor.EMPTY);
     }
 
     @Override
     public long getEnergyUsage() {
         return 1L;
-    }
-
-    public void setEnergyStorage(@Nullable final EnergyStorage energyStorage) {
-        this.energyStorage = energyStorage;
     }
 }

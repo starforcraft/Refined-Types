@@ -33,8 +33,8 @@ public class SoulStorageDiskItem extends AbstractStorageContainerItem implements
     private final Component helpText;
 
     public SoulStorageDiskItem(final Identifier id,
-                                 final StorageContainerItemHelper helper,
-                                 final SoulStorageVariant variant) {
+                               final StorageContainerItemHelper helper,
+                               final SoulStorageVariant variant) {
         super(new Item.Properties().stacksTo(1).fireResistant().setId(ResourceKey.create(Registries.ITEM, id)), helper);
         this.variant = variant;
         this.helpText = getHelpText(variant);

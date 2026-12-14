@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturge"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_craft_block": {

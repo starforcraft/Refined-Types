@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturge"
+    }
+  ],
   "type": "refinedstorage:storage_container_upgrade",
   "part": "refinedtypes:65536k_essentia_storage_part",
   "result": "refinedtypes:65536k_essentia_storage_disk",
