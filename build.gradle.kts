@@ -1,3 +1,5 @@
+import net.neoforged.nfrtgradle.CreateMinecraftArtifacts
+import net.neoforged.nfrtgradle.DownloadAssets
 import org.gradle.jvm.tasks.Jar
 
 plugins {
@@ -65,6 +67,19 @@ refinedarchitect {
     dataGeneration(project(":"))
 }
 
+// Refined Architect 1.7.1 pins 26.1.2.78. IF Souls needs 26.1.2.126 in development runs.
+val neoForgeVersion: String by project
+val neoForgeModule = "net.neoforged:neoforge:$neoForgeVersion"
+configurations.configureEach {
+    resolutionStrategy.force(neoForgeModule)
+}
+tasks.withType<CreateMinecraftArtifacts>().configureEach {
+    neoForgeArtifact.set("$neoForgeModule:userdev")
+}
+tasks.withType<DownloadAssets>().configureEach {
+    neoForgeArtifact.set("$neoForgeModule:userdev")
+}
+
 group = "com.ultramega.refinedtypes"
 
 base {
@@ -83,6 +98,7 @@ sourceSets {
 val refinedstorageVersion: String by project
 val arsNouveauVersion: String by project
 val industrialForegoingVersion: String by project
+val industrialForegoingSoulsVersion: String by project
 val titaniumVersion: String by project
 val thaumaturgeVersion: String by project
 val lithostitchedVersion: String by project
@@ -97,9 +113,9 @@ dependencies {
     api("com.refinedmods.refinedstorage:refinedstorage-neoforge:${refinedstorageVersion}")
 
 //    implementation("com.hollingsworth.ars_nouveau:ars_nouveau-${minecraftVersion}:${arsNouveauVersion}")
-//    implementation("com.buuz135:industrialforegoing:1.21-${industrialForegoingVersion}")
-//    implementation("curse.maven:industrial-foregoing-souls-904394:6235883")
-//    implementation("com.hrznstudio:titanium:1.21-${titaniumVersion}")
+    implementation("com.buuz135:industrialforegoing:${industrialForegoingVersion}") { isTransitive = false }
+    implementation("curse.maven:industrial-foregoing-souls-904394:${industrialForegoingSoulsVersion}")
+    implementation("curse.maven:titanium-287342:${titaniumVersion}")
     implementation("curse.maven:thaumaturge-1628024:${thaumaturgeVersion}")
     implementation("curse.maven:lithostitched-936015:${lithostitchedVersion}")
     implementation("curse.maven:curios-309927:${curiosVersion}")
@@ -132,7 +148,7 @@ publishMods {
         client = true
         server = true
         requires("refined-storage")
-//        optional("ars-nouveau", "industrial-foregoing-souls")
+        optional("industrial-foregoing-souls")
     }
 
     modrinth {
@@ -140,7 +156,7 @@ publishMods {
         projectId = "WvQIise1"
         minecraftVersions.add(minecraftVersion)
         requires("refined-storage")
-//        optional("ars-nouveau", "industrial-foregoing-souls")
+        optional("industrial-foregoing-souls")
     }
 }
 

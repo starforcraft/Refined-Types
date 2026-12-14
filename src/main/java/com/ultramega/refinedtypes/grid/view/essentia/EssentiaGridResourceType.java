@@ -13,7 +13,6 @@ import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
 import java.util.Set;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 

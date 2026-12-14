@@ -7,22 +7,20 @@ import com.ultramega.refinedtypes.registry.Items;
 import com.ultramega.refinedtypes.registry.Menus;
 import com.ultramega.refinedtypes.storage.energy.EnergyStorageVariant;
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageVariant;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageVariant;
 import com.ultramega.refinedtypes.type.energy.EnergyResource;
 import com.ultramega.refinedtypes.type.energy.EnergyResourceRendering;
 import com.ultramega.refinedtypes.type.essentia.EssentiaResource;
 import com.ultramega.refinedtypes.type.essentia.EssentiaResourceRendering;
+import com.ultramega.refinedtypes.type.soul.SoulResource;
+import com.ultramega.refinedtypes.type.soul.SoulResourceRendering;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
-import com.refinedmods.refinedstorage.common.support.tooltip.MouseClientTooltipComponent;
 
-import java.util.Optional;
-
-import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
@@ -61,16 +59,13 @@ public final class ClientModInitializer {
 //                );
 //            }
 //        }
-//        if (isIndustrialForegoingSoulsLoaded()) {
-//            RefinedStorageClientApi.INSTANCE.registerResourceRendering(SoulResource.class, new SoulResourceRendering());
-//            final Identifier soulDiskModel = createRefinedTypesIdentifier("block/disk/soul_disk");
-//            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//                RefinedStorageClientApi.INSTANCE.registerDiskModel(
-//                    Items.getSoulStorageDisk(variant),
-//                    soulDiskModel
-//                );
-//            }
-//        }
+        if (isIndustrialForegoingSoulsLoaded()) {
+            RefinedStorageClientApi.INSTANCE.registerResourceRendering(SoulResource.class, new SoulResourceRendering());
+            final Identifier soulDiskModel = createRefinedTypesIdentifier("block/disk/soul_disk");
+            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                RefinedStorageClientApi.INSTANCE.registerDiskModel(Items.getSoulStorageDisk(variant), soulDiskModel);
+            }
+        }
     }
 
     @SubscribeEvent
@@ -88,8 +83,8 @@ public final class ClientModInitializer {
 //                RefinedStorageClientApi.INSTANCE.createStorageBlockScreen(menu, inventory, title, SourceResource.class));
         }
         if (isIndustrialForegoingSoulsLoaded()) {
-//            e.<AbstractContainerMenu, AbstractContainerScreen<AbstractContainerMenu>>register(Menus.getSoulStorage(), (menu, inventory, title) ->
-//                RefinedStorageClientApi.INSTANCE.createStorageBlockScreen(menu, inventory, title, SoulResource.class));
+            e.<AbstractContainerMenu, AbstractContainerScreen<AbstractContainerMenu>>register(Menus.getSoulStorage(), (menu, inventory, title) ->
+                RefinedStorageClientApi.INSTANCE.createStorageBlockScreen(menu, inventory, title, SoulResource.class));
         }
     }
 }

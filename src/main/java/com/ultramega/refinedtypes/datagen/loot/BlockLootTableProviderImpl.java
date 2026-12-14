@@ -3,6 +3,7 @@ package com.ultramega.refinedtypes.datagen.loot;
 import com.ultramega.refinedtypes.registry.Blocks;
 import com.ultramega.refinedtypes.storage.energy.EnergyStorageVariant;
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageVariant;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageVariant;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,6 +43,9 @@ import net.neoforged.neoforge.common.conditions.WithConditions;
 import org.apache.commons.lang3.Validate;
 import org.jspecify.annotations.Nullable;
 
+import static com.ultramega.refinedtypes.RefinedTypesUtil.INDUSTRIAL_FOREGOING_SOULS;
+import static com.ultramega.refinedtypes.RefinedTypesUtil.isIndustrialForegoingSoulsLoaded;
+
 /**
  * Inspired by <a href="https://github.com/MinecraftschurliMods/Bibliocraft-Legacy/blob/main/src/api/java/at/minecraftschurli/mods/bibliocraft/api/datagen/BlockLootTableProvider.java">Bibliocraft-Legacy</a>
  */
@@ -68,9 +72,11 @@ public class BlockLootTableProviderImpl implements DataProvider {
 //        for (final SourceStorageVariant variant : SourceStorageVariant.values()) {
 //            this.addLootTableWithCondition(Blocks.getSourceStorageBlock(variant), ARS_NOUVEAU);
 //        }
-//        for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//            this.addLootTableWithCondition(Blocks.getSoulStorageBlock(variant), INDUSTRIAL_FOREGOING_SOULS);
-//        }
+        if (isIndustrialForegoingSoulsLoaded()) {
+            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                this.addLootTableWithCondition(Blocks.getSoulStorageBlock(variant), INDUSTRIAL_FOREGOING_SOULS);
+            }
+        }
     }
 
     private void addLootTableWithCondition(final Block block, @Nullable final String modId) {

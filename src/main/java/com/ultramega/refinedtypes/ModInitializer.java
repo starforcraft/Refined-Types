@@ -1,19 +1,24 @@
 package com.ultramega.refinedtypes;
 
+import com.ultramega.refinedtypes.autocrafting.SoulExternalPatternSinkStrategy;
 import com.ultramega.refinedtypes.compat.jei.EssentiaJEIRecipeModIngredientConverter;
 import com.ultramega.refinedtypes.compat.jei.JEIRecipeModIngredientConverter;
 import com.ultramega.refinedtypes.exporter.EnergyExporterTransferStrategyFactory;
 import com.ultramega.refinedtypes.exporter.EssentiaExporterTransferStrategyFactory;
+import com.ultramega.refinedtypes.exporter.SoulExporterTransferStrategyFactory;
 import com.ultramega.refinedtypes.externalstorage.EnergyPlatformExternalStorageProviderFactory;
 import com.ultramega.refinedtypes.externalstorage.EssentiaPlatformExternalStorageProviderFactory;
+import com.ultramega.refinedtypes.externalstorage.SoulPlatformExternalStorageProviderFactory;
 import com.ultramega.refinedtypes.grid.strategy.energy.EnergyGridExtractionStrategy;
 import com.ultramega.refinedtypes.grid.strategy.energy.EnergyGridInsertionStrategy;
 import com.ultramega.refinedtypes.grid.strategy.essentia.EssentiaGridExtractionStrategy;
 import com.ultramega.refinedtypes.grid.strategy.essentia.EssentiaGridInsertionStrategy;
 import com.ultramega.refinedtypes.grid.view.energy.EnergyGridResourceType;
 import com.ultramega.refinedtypes.grid.view.essentia.EssentiaGridResourceType;
+import com.ultramega.refinedtypes.grid.view.soul.SoulGridResourceType;
 import com.ultramega.refinedtypes.importer.EnergyImporterTransferStrategyFactory;
 import com.ultramega.refinedtypes.importer.EssentiaImporterTransferStrategyFactory;
+import com.ultramega.refinedtypes.importer.SoulImporterTransferStrategyFactory;
 import com.ultramega.refinedtypes.networkenergizer.NetworkEnergizerBlock;
 import com.ultramega.refinedtypes.networkenergizer.NetworkEnergizerBlockEntity;
 import com.ultramega.refinedtypes.networkenergizer.NetworkEnergizerContainerMenu;
@@ -33,12 +38,20 @@ import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageBlockBlockItem
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageBlockProvider;
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageDiskItem;
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageVariant;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageBlockBlockItem;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageBlockProvider;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageDiskItem;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageVariant;
 import com.ultramega.refinedtypes.storagemonitor.EnergyStorageMonitorInsertionStrategy;
 import com.ultramega.refinedtypes.type.energy.EnergyResourceContainerInsertStrategy;
 import com.ultramega.refinedtypes.type.energy.EnergyResourceFactory;
 import com.ultramega.refinedtypes.type.energy.EnergyResourceType;
 import com.ultramega.refinedtypes.type.essentia.EssentiaResourceFactory;
 import com.ultramega.refinedtypes.type.essentia.EssentiaResourceType;
+import com.ultramega.refinedtypes.type.soul.SoulResource;
+import com.ultramega.refinedtypes.type.soul.SoulResourceFactory;
+import com.ultramega.refinedtypes.type.soul.SoulResourceType;
+import com.ultramega.refinedtypes.type.soul.SoulUtil;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.support.network.AbstractNetworkNodeContainerBlockEntity;
@@ -97,7 +110,7 @@ public final class ModInitializer {
     public static final Identifier ENERGY_ID = createRefinedTypesIdentifier("energy");
     public static final Identifier ESSENTIA_ID = createRefinedTypesIdentifier("essentia");
 //    private static final Identifier SOURCE_ID = createRefinedTypesIdentifier("source");
-//    private static final Identifier SOUL_ID = createRefinedTypesIdentifier("soul");
+    public static final Identifier SOUL_ID = createRefinedTypesIdentifier("soul");
 
     private static final Config CONFIG = new Config();
 
@@ -185,11 +198,11 @@ public final class ModInitializer {
 //            }
         }
         if (isIndustrialForegoingSoulsLoaded()) {
-//            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//                Blocks.setSoulStorageBlock(variant, registry.register(variant.getStorageBlockId().getPath(),
-//                    () -> RefinedStorageApi.INSTANCE.createStorageBlock(BlockConstants.PROPERTIES,
-//                        new SoulStorageBlockProvider(variant))));
-//            }
+            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                Blocks.setSoulStorageBlock(variant, registry.register(variant.getStorageBlockId().getPath(),
+                    () -> RefinedStorageApi.INSTANCE.createStorageBlock(BlockProperties.stone(variant.getStorageBlockId()),
+                        new SoulStorageBlockProvider(variant))));
+            }
         }
     }
 
@@ -239,16 +252,20 @@ public final class ModInitializer {
 //            }
         }
         if (isIndustrialForegoingSoulsLoaded()) {
-//            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//                if (variant != SoulStorageVariant.CREATIVE) {
-//                    Items.setSoulStoragePart(variant, registry.register(variant.getStoragePartId().getPath(), SimpleItem::new));
-//                }
-//                Items.setSoulStorageDisk(variant, registry.register(variant.getStorageDiskId().getPath(), () -> new SoulStorageDiskItem(
-//                    RefinedStorageApi.INSTANCE.getStorageContainerItemHelper(), variant)));
-//                Items.setSoulStorageBlock(variant, registry.register(variant.getStorageBlockId().getPath(), () -> new SoulStorageBlockBlockItem(
-//                    Blocks.getSoulStorageBlock(variant),
-//                    variant)));
-//            }
+            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                if (variant != SoulStorageVariant.CREATIVE) {
+                    Items.setSoulStoragePart(variant, registry.register(variant.getStoragePartId().getPath(),
+                        () -> new SimpleItem(variant.getStoragePartId())));
+                }
+                Items.setSoulStorageDisk(variant, registry.register(variant.getStorageDiskId().getPath(), () -> new SoulStorageDiskItem(
+                    variant.getStorageDiskId(),
+                    RefinedStorageApi.INSTANCE.getStorageContainerItemHelper(),
+                    variant)));
+                Items.setSoulStorageBlock(variant, registry.register(variant.getStorageBlockId().getPath(), () -> new SoulStorageBlockBlockItem(
+                    variant.getStorageBlockId(),
+                    Blocks.getSoulStorageBlock(variant),
+                    variant)));
+            }
         }
     }
 
@@ -298,16 +315,17 @@ public final class ModInitializer {
 //            }
         }
         if (isIndustrialForegoingSoulsLoaded()) {
-//            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//                BlockEntities.setSoulStorageBlock(variant,
-//                    registry.register(variant.getStorageBlockId().getPath(), () -> new BlockEntityType<>(
-//                        (pos, state) -> RefinedStorageApi.INSTANCE.createStorageBlockEntity(pos, state,
-//                            new SoulStorageBlockProvider(variant)),
-//                        Set.of(Blocks.getSoulStorageBlock(variant)),
-//                        null
-//                    ))
-//                );
-//            }
+            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                BlockEntities.setSoulStorageBlock(variant,
+                    registry.register(variant.getStorageBlockId().getPath(),
+                        () -> typeFactory.create(
+                            (pos, state) -> RefinedStorageApi.INSTANCE.createStorageBlockEntity(
+                                pos, state, new SoulStorageBlockProvider(variant)
+                            ),
+                            Blocks.getSoulStorageBlock(variant)
+                        ))
+                );
+            }
         }
     }
 
@@ -338,11 +356,11 @@ public final class ModInitializer {
 //                        SourceResourceFactory.INSTANCE, Menus.getSourceStorage()), RefinedStorageApi.INSTANCE.getStorageBlockDataStreamCodec())));
         }
         if (isIndustrialForegoingSoulsLoaded()) {
-//            Menus.setSoulStorage(registry.register(
-//                "soul_storage_block",
-//                () -> extendedMenuTypeFactory.create((syncId, playerInventory, data) ->
-//                    RefinedStorageApi.INSTANCE.createStorageBlockContainerMenu(syncId, playerInventory.player, data,
-//                        SoulResourceFactory.INSTANCE, Menus.getSoulStorage()), RefinedStorageApi.INSTANCE.getStorageBlockDataStreamCodec())));
+            Menus.setSoulStorage(registry.register(
+                "soul_storage_block",
+                () -> extendedMenuTypeFactory.create((syncId, playerInventory, data) ->
+                    RefinedStorageApi.INSTANCE.createStorageBlockContainerMenu(syncId, playerInventory.player, data,
+                        SoulResourceFactory.INSTANCE, Menus.getSoulStorage()), RefinedStorageApi.INSTANCE.getStorageBlockDataStreamCodec())));
         }
     }
 
@@ -383,14 +401,16 @@ public final class ModInitializer {
         }
 
         if (isIndustrialForegoingSoulsLoaded()) {
-//            RefinedStorageApi.INSTANCE.getResourceTypeRegistry().register(SOUL_ID, SoulResourceType.INSTANCE);
-//            RefinedStorageApi.INSTANCE.getAlternativeResourceFactories().add(SoulResourceFactory.INSTANCE);
-//            RefinedStorageApi.INSTANCE.getStorageTypeRegistry().register(SOUL_ID, SoulResourceType.STORAGE_TYPE);
-//            RefinedStorageApi.INSTANCE.addGridResourceRepositoryMapper(SoulResource.class, new TypeGridResourceFactory());
-//            RefinedStorageApi.INSTANCE.getImporterTransferStrategyRegistry().register(SOUL_ID, new SoulImporterTransferStrategyFactory());
-//            RefinedStorageApi.INSTANCE.getExporterTransferStrategyRegistry().register(SOUL_ID, new SoulExporterTransferStrategyFactory());
-//            RefinedStorageApi.INSTANCE.addExternalStorageProviderFactory(new SoulPlatformExternalStorageProviderFactory());
-//            RefinedStorageApi.INSTANCE.addPatternProviderExternalPatternSinkFactory(new SoulPatternProviderExternalPatternSinkFactory());
+            RefinedStorageApi.INSTANCE.getResourceTypeRegistry().register(SOUL_ID, SoulResourceType.INSTANCE);
+            RefinedStorageApi.INSTANCE.getAlternativeResourceFactories().add(SoulResourceFactory.INSTANCE);
+            RefinedStorageApi.INSTANCE.getStorageTypeRegistry().register(SOUL_ID, SoulResourceType.STORAGE_TYPE);
+            RefinedStorageApi.INSTANCE.getGridResourceTypeRegistry().register(SOUL_ID, SoulGridResourceType.INSTANCE);
+            RefinedStorageApi.INSTANCE.getImporterTransferStrategyRegistry().register(SOUL_ID, new SoulImporterTransferStrategyFactory());
+            RefinedStorageApi.INSTANCE.getExporterTransferStrategyRegistry().register(SOUL_ID, new SoulExporterTransferStrategyFactory());
+            RefinedStorageApi.INSTANCE.addExternalStorageProviderFactory(new SoulPlatformExternalStorageProviderFactory());
+            RefinedStorageNeoForgeApi.INSTANCE.addResourceHandlerExternalPatternSinkStrategyFactory(
+                SoulResource.class, SoulExternalPatternSinkStrategy::new
+            );
         }
 
         if (ModList.get().isLoaded("emi")) {
@@ -447,18 +467,13 @@ public final class ModInitializer {
 //                        }
                     }
                     if (isIndustrialForegoingSoulsLoaded()) {
-//                        for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//                            if (variant == SoulStorageVariant.CREATIVE) {
-//                                continue;
-//                            }
-//                            output.accept(Items.getSoulStoragePart(variant));
-//                        }
-//                        for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//                            output.accept(Items.getSoulStorageDisk(variant));
-//                        }
-//                        for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//                            output.accept(Items.getSoulStorageBlock(variant));
-//                        }
+                        for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                            if (variant != SoulStorageVariant.CREATIVE) {
+                                output.accept(Items.getSoulStoragePart(variant));
+                            }
+                            output.accept(Items.getSoulStorageDisk(variant));
+                            output.accept(Items.getSoulStorageBlock(variant));
+                        }
                     }
                 })
                 .build()
@@ -487,10 +502,10 @@ public final class ModInitializer {
 //            }
         }
         if (isIndustrialForegoingSoulsLoaded()) {
-//            SoulUtil.registerCapability(event);
-//            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
-//                this.registerNetworkNodeContainerProvider(event, BlockEntities.getSoulStorageBlock(variant));
-//            }
+            SoulUtil.registerCapability(event);
+            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                this.registerNetworkNodeContainerProvider(event, BlockEntities.getSoulStorageBlock(variant));
+            }
         }
     }
 

@@ -15,6 +15,7 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 
 import static com.ultramega.refinedtypes.RefinedTypesUtil.MOD_ID;
 import static com.ultramega.refinedtypes.RefinedTypesUtil.createRefinedTypesIdentifier;
+import static com.ultramega.refinedtypes.RefinedTypesUtil.isIndustrialForegoingSoulsLoaded;
 
 public final class Types {
     public static final ResourceKey<Registry<Type>> TYPE_REGISTRY_KEY = ResourceKey.createRegistryKey(createRefinedTypesIdentifier("type"));
@@ -29,14 +30,15 @@ public final class Types {
 
     public static final Supplier<Type> FE = TYPES.register("fe", () -> new Type("FE", createRefinedTypesIdentifier("types/fe")));
 //    public static final Supplier<Type> SOURCE;
-//    public static final Supplier<Type> SOUL;
+    public static final Supplier<Type> SOUL = isIndustrialForegoingSoulsLoaded()
+        ? TYPES.register("soul", () -> new Type("Soul", null))
+        : () -> {
+            throw new IllegalStateException("IF Souls is not loaded");
+        };
 
 //    static {
 //        SOURCE = isArsNouveauLoaded()
 //            ? TYPES.register("source", () -> new Type("Source", Identifier.fromNamespaceAndPath("ars_nouveau", "block/mana_still")))
-//            : () -> new Type("", null);
-//        SOUL = isIndustrialForegoingSoulsLoaded()
-//            ? TYPES.register("soul", () -> new Type("Soul", null))
 //            : () -> new Type("", null);
 //    }
 

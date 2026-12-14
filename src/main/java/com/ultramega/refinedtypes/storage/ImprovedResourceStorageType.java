@@ -120,8 +120,16 @@ public class ImprovedResourceStorageType implements StorageType {
             trackingRepository,
             System::currentTimeMillis
         );
+        if (isCreative) {
+            // Creative storage supplies its contents on demand. Only the capacity marker needs to be saved.
+            return new PlatformStorage(tracked, this, trackingRepository, listener) {
+                @Override
+                public StorageContents toContents() {
+                    return createEmptyStorageContents(-1L);
+                }
+            };
+        }
         final PlatformStorage storage = contents.capacity()
-            .filter(capacity -> capacity != -1)
             .map(capacity -> {
                 final LimitedStorageImpl limited = new LimitedStorageImpl(tracked, capacity);
                 return (PlatformStorage) new LimitedPlatformStorage(limited, this, trackingRepository, listener);

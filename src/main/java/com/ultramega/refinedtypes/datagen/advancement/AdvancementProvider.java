@@ -4,6 +4,7 @@ import com.ultramega.refinedtypes.registry.Items;
 import com.ultramega.refinedtypes.registry.Tags;
 import com.ultramega.refinedtypes.storage.energy.EnergyStorageVariant;
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageVariant;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageVariant;
 
 import java.util.function.Consumer;
 
@@ -69,20 +70,20 @@ public class AdvancementProvider implements AdvancementSubProvider {
 //                ItemPredicate.Builder.item().of(Tags.SOURCE_STORAGE_DISKS).build()
 //            ))
 //            .save(consumer, MOD_ID + ":storing_sources");
-//
-//        Advancement.Builder.advancement()
-//            .parent(createIdentifier("drives"))
-//            .display(Items.getSoulStorageDisk(SoulStorageVariant.K_64).getDefaultInstance(),
-//                Component.translatable("advancements.refinedtypes.storing_souls"),
-//                Component.translatable("advancements.refinedtypes.storing_souls.description"),
-//                null,
-//                AdvancementType.GOAL,
-//                true,
-//                true,
-//                false)
-//            .addCriterion("soul_storage_disk_in_inventory", InventoryChangeTrigger.TriggerInstance.hasItems(
-//                ItemPredicate.Builder.item().of(Tags.SOUL_STORAGE_DISKS).build()
-//            ))
-//            .save(consumer, MOD_ID + ":storing_souls");
+
+        Advancement.Builder.advancement()
+            .parent(createIdentifier("drives"))
+            .display(Items.getSoulStorageDisk(SoulStorageVariant.K_64),
+                createRefinedTypesTranslation("advancements", "storing_souls"),
+                createRefinedTypesTranslation("advancements", "storing_souls.description"),
+                null,
+                AdvancementType.GOAL,
+                true,
+                true,
+                false)
+            .addCriterion("soul_storage_disk_in_inventory", InventoryChangeTrigger.TriggerInstance.hasItems(
+                ItemPredicate.Builder.item().of(items, Tags.SOUL_STORAGE_DISKS).build()
+            ))
+            .save(consumer, MOD_ID + ":storing_souls");
     }
 }

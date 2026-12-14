@@ -5,6 +5,7 @@ import com.ultramega.refinedtypes.registry.Blocks;
 import com.ultramega.refinedtypes.registry.Items;
 import com.ultramega.refinedtypes.storage.energy.EnergyStorageVariant;
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageVariant;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageVariant;
 
 import java.util.stream.Stream;
 
@@ -29,8 +30,10 @@ import net.minecraft.world.level.block.Block;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.ultramega.refinedtypes.ModInitializer.ENERGY_ID;
 import static com.ultramega.refinedtypes.ModInitializer.ESSENTIA_ID;
+import static com.ultramega.refinedtypes.ModInitializer.SOUL_ID;
 import static com.ultramega.refinedtypes.RefinedTypesUtil.MOD_ID;
 import static com.ultramega.refinedtypes.RefinedTypesUtil.createRefinedTypesIdentifier;
+import static com.ultramega.refinedtypes.RefinedTypesUtil.isIndustrialForegoingSoulsLoaded;
 import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant;
 
 public class ModelProviders extends ModelProvider {
@@ -93,6 +96,19 @@ public class ModelProviders extends ModelProvider {
             blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, plainVariant(blockModel)));
             itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(blockModel));
         }
+        if (isIndustrialForegoingSoulsLoaded()) {
+            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                final Identifier blockModel = ModelTemplates.CUBE_ALL.create(
+                    createRefinedTypesIdentifier("block/soul_storage_block/" + variant.getName() + "_soul_storage_block"),
+                    TextureMapping.cube(texture(
+                        createRefinedTypesIdentifier("block/soul_storage_block/" + variant.getName() + "_soul_storage_block"))),
+                    blockModels.modelOutput
+                );
+                final Block block = Blocks.getSoulStorageBlock(variant);
+                blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, plainVariant(blockModel)));
+                itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(blockModel));
+            }
+        }
     }
 
     private void registerStorageItems(final ItemModelGenerators itemModels) {
@@ -106,6 +122,14 @@ public class ModelProviders extends ModelProvider {
             this.generateStorageItems(Items.getEssentiaStorageDisk(variant), variant.getStorageDiskId(), ESSENTIA_ID, itemModels);
             if (variant != EssentiaStorageVariant.CREATIVE) {
                 this.generateStorageItems(Items.getEssentiaStoragePart(variant), variant.getStoragePartId(), ESSENTIA_ID, itemModels);
+            }
+        }
+        if (isIndustrialForegoingSoulsLoaded()) {
+            for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+                this.generateStorageItems(Items.getSoulStorageDisk(variant), variant.getStorageDiskId(), SOUL_ID, itemModels);
+                if (variant != SoulStorageVariant.CREATIVE) {
+                    this.generateStorageItems(Items.getSoulStoragePart(variant), variant.getStoragePartId(), SOUL_ID, itemModels);
+                }
             }
         }
     }

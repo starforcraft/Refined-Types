@@ -3,6 +3,7 @@ package com.ultramega.refinedtypes.datagen.tag;
 import com.ultramega.refinedtypes.registry.Items;
 import com.ultramega.refinedtypes.storage.energy.EnergyStorageVariant;
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageVariant;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageVariant;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -17,8 +18,10 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 
 import static com.ultramega.refinedtypes.RefinedTypesUtil.MOD_ID;
+import static com.ultramega.refinedtypes.RefinedTypesUtil.isIndustrialForegoingSoulsLoaded;
 import static com.ultramega.refinedtypes.registry.Tags.ENERGY_STORAGE_DISKS;
 import static com.ultramega.refinedtypes.registry.Tags.ESSENTIA_STORAGE_DISKS;
+import static com.ultramega.refinedtypes.registry.Tags.SOUL_STORAGE_DISKS;
 
 public class ItemTagsProvider extends BlockTagCopyingItemTagProvider {
     public ItemTagsProvider(final PackOutput packOutput,
@@ -44,11 +47,13 @@ public class ItemTagsProvider extends BlockTagCopyingItemTagProvider {
 //                .map(Items::getSourceStorageDisk)
 //                .map(t -> (Supplier<Item>) () -> t)
 //                .toList(), true);
-//        this.addAllToTag(SOUL_STORAGE_DISKS,
-//            Arrays.stream(SoulStorageVariant.values())
-//                .map(Items::getSoulStorageDisk)
-//                .map(t -> (Supplier<Item>) () -> t)
-//                .toList(), true);
+        if (isIndustrialForegoingSoulsLoaded()) {
+            this.addAllToTag(SOUL_STORAGE_DISKS,
+                Arrays.stream(SoulStorageVariant.values())
+                    .map(Items::getSoulStorageDisk)
+                    .map(t -> (Supplier<Item>) () -> t)
+                    .toList(), true);
+        }
     }
 
     private <T extends Item> void addAllToTag(final TagKey<Item> tag,

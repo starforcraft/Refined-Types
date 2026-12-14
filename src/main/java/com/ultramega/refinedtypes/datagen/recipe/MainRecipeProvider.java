@@ -4,6 +4,7 @@ import com.ultramega.refinedtypes.registry.Blocks;
 import com.ultramega.refinedtypes.registry.Items;
 import com.ultramega.refinedtypes.storage.energy.EnergyStorageVariant;
 import com.ultramega.refinedtypes.storage.essentia.EssentiaStorageVariant;
+import com.ultramega.refinedtypes.storage.soul.SoulStorageVariant;
 
 import com.refinedmods.refinedstorage.common.misc.ProcessorItem;
 import com.refinedmods.refinedstorage.common.storage.StorageContainerUpgradeRecipe;
@@ -32,8 +33,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
+import static com.ultramega.refinedtypes.RefinedTypesUtil.INDUSTRIAL_FOREGOING_SOULS;
 import static com.ultramega.refinedtypes.RefinedTypesUtil.createRefinedTypesIdentifier;
+import static com.ultramega.refinedtypes.RefinedTypesUtil.isIndustrialForegoingSoulsLoaded;
 
 public class MainRecipeProvider extends RecipeProvider {
     private static final TagKey<Item> SILICON = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "silicon"));
@@ -47,11 +51,45 @@ public class MainRecipeProvider extends RecipeProvider {
         this.storageStuff();
         this.storageUpgrades();
         this.networkEnergizer();
+        if (isIndustrialForegoingSoulsLoaded()) {
+            final RecipeOutput souls = this.output.withConditions(new ModLoadedCondition(INDUSTRIAL_FOREGOING_SOULS));
+            new MainRecipeProvider(this.registries, souls).soulStorage();
+        }
+    }
+
+    private void soulStorage() {
+        for (final SoulStorageVariant variant : SoulStorageVariant.values()) {
+            if (variant == SoulStorageVariant.CREATIVE) {
+                continue;
+            }
+            final Item part = Items.getSoulStoragePart(variant);
+            this.recipeStorageDisk(part, Items.getSoulStorageDisk(variant));
+            this.recipeStorageBlock(part, Items.getSoulStorageBlock(variant), net.minecraft.world.item.Items.REDSTONE_BLOCK);
+            this.recipeDiskFromStorageHousing(part, Items.getSoulStorageDisk(variant));
+        }
+
+        this.registerFirstPartRecipe(net.minecraft.world.item.Items.SCULK, Items.getSoulStoragePart(SoulStorageVariant.K_1));
+        final List<Upgrade> soulUpgrades = List.of(
+            new Upgrade(SoulStorageVariant.K_1, SoulStorageVariant.K_8, ProcessorItem.Type.BASIC, net.minecraft.world.item.Items.GOLD_BLOCK),
+            new Upgrade(SoulStorageVariant.K_8, SoulStorageVariant.K_64, ProcessorItem.Type.IMPROVED, net.minecraft.world.item.Items.GOLD_BLOCK),
+            new Upgrade(SoulStorageVariant.K_64, SoulStorageVariant.K_512, ProcessorItem.Type.ADVANCED, net.minecraft.world.item.Items.DIAMOND_BLOCK),
+            new Upgrade(SoulStorageVariant.K_512, SoulStorageVariant.K_4096, ProcessorItem.Type.ADVANCED, net.minecraft.world.item.Items.DIAMOND_BLOCK),
+            new Upgrade(SoulStorageVariant.K_4096, SoulStorageVariant.K_32768, ProcessorItem.Type.ADVANCED, net.minecraft.world.item.Items.EMERALD_BLOCK),
+            new Upgrade(SoulStorageVariant.K_32768, SoulStorageVariant.K_262144, ProcessorItem.Type.ADVANCED, net.minecraft.world.item.Items.EMERALD_BLOCK),
+            new Upgrade(SoulStorageVariant.K_262144, SoulStorageVariant.K_2097152, ProcessorItem.Type.ADVANCED, net.minecraft.world.item.Items.NETHERITE_BLOCK),
+            new Upgrade(SoulStorageVariant.K_2097152, SoulStorageVariant.INFINITE, ProcessorItem.Type.ADVANCED, net.minecraft.world.item.Items.NETHERITE_BLOCK)
+        );
+        soulUpgrades.forEach(up ->
+            this.registerUpgradePartRecipe(up.from(), up.to(), com.refinedmods.refinedstorage.common.content.Items.INSTANCE.getProcessor(up.processor()),
+                net.minecraft.world.item.Items.REDSTONE_BLOCK, up.upgradeBlock()));
+
+        this.storageUpgrades(SoulStorageVariant.values(), Items::getSoulStoragePart,
+            Items::getSoulStorageDisk, "soul_storage_disk_upgrade");
+        this.storageUpgrades(SoulStorageVariant.values(), Items::getSoulStoragePart,
+            Blocks::getSoulStorageBlock, "soul_storage_block_upgrade");
     }
 
     private void storageStuff() {
-        record Upgrade(StorageVariant from, StorageVariant to, ProcessorItem.Type processor, Item upgradeBlock) { }
-
         for (final EnergyStorageVariant variant : EnergyStorageVariant.values()) {
             if (variant == EnergyStorageVariant.CREATIVE) {
                 continue;
@@ -226,6 +264,8 @@ public class MainRecipeProvider extends RecipeProvider {
             ), null);
         }
     }
+
+    private record Upgrade(StorageVariant from, StorageVariant to, ProcessorItem.Type processor, Item upgradeBlock) { }
 
     public static final class Runner extends RecipeProvider.Runner {
         public Runner(final PackOutput packOutput, final CompletableFuture<Provider> registries) {

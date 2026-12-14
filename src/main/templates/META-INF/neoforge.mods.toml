@@ -11,6 +11,7 @@ description = "Refined Types is an addon for Refined Storage which adds FE, Sour
 
 [[mixins]]
 config="refinedtypes.mixins.json"
+requiredMods = ["industrialforegoingsouls"]
 
 [[dependencies.refinedtypes]]
 modId="minecraft"
@@ -23,4 +24,11 @@ side="BOTH"
 modId = "refinedstorage"
 type = "required"
 versionRange = "[3.2.1,)"
+side = "BOTH"
+
+[[dependencies.refinedtypes]]
+modId = "industrialforegoingsouls"
+type = "optional"
+versionRange = "[1.10.7,)"
+ordering = "AFTER"
 side = "BOTH"

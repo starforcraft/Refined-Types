@@ -1,9 +1,11 @@
 package com.ultramega.refinedtypes.grid;
 
 import com.ultramega.refinedtypes.grid.view.energy.EnergyGridResource;
+import com.ultramega.refinedtypes.grid.view.soul.SoulGridResource;
 import com.ultramega.refinedtypes.registry.Types;
 import com.ultramega.refinedtypes.type.Type;
 import com.ultramega.refinedtypes.type.energy.EnergyResource;
+import com.ultramega.refinedtypes.type.soul.SoulResource;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.grid.GridResourceAttributeKeys;
@@ -41,7 +43,7 @@ public abstract class TypeGridResourceType implements GridResourceType {
         return switch (resource) {
             case EnergyResource energyResource -> new EnergyGridResource(energyResource, name, attributesFunction);
 //            case SourceResource sourceResource -> new SourceGridResource(sourceResource, name, attributesFunction);
-//            case SoulResource soulResource -> new SoulGridResource(soulResource, name, attributesFunction);
+            case SoulResource soulResource -> new SoulGridResource(soulResource, name, attributesFunction);
             default -> throw new IllegalArgumentException("Unsupported resource: " + resource);
         };
     }
@@ -50,7 +52,7 @@ public abstract class TypeGridResourceType implements GridResourceType {
         return switch (resource) {
             case EnergyResource(Type type) -> type;
 //            case SourceResource(Type type) -> type;
-//            case SoulResource(Type type) -> type;
+            case SoulResource(Type type) -> type;
             default -> throw new IllegalArgumentException("Type couldn't be identified for resource: " + resource);
         };
     }

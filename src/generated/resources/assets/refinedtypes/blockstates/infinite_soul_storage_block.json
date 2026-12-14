@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "refinedtypes:block/soul_storage_block/infinite_soul_storage_block"
+    }
+  }
+}

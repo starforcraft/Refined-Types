@@ -16,7 +16,8 @@ public final class Menus {
     @Nullable
     private static Supplier<MenuType<AbstractContainerMenu>> essentiaStorage;
 //    private static Supplier<MenuType<AbstractContainerMenu>> sourceStorage;
-//    private static Supplier<MenuType<AbstractContainerMenu>> soulStorage;
+    @Nullable
+    private static Supplier<MenuType<AbstractContainerMenu>> soulStorage;
 
     @Nullable
     private static Supplier<MenuType<NetworkEnergizerContainerMenu>> networkEnergizer;
@@ -47,14 +48,14 @@ public final class Menus {
 //    public static void setSourceStorage(final Supplier<MenuType<AbstractContainerMenu>> supplier) {
 //        sourceStorage = supplier;
 //    }
-//
-//    public static MenuType<AbstractContainerMenu> getSoulStorage() {
-//        return requireNonNull(soulStorage).get();
-//    }
-//
-//    public static void setSoulStorage(final Supplier<MenuType<AbstractContainerMenu>> supplier) {
-//        soulStorage = supplier;
-//    }
+
+    public static MenuType<AbstractContainerMenu> getSoulStorage() {
+        return requireNonNull(soulStorage).get();
+    }
+
+    public static void setSoulStorage(final Supplier<MenuType<AbstractContainerMenu>> supplier) {
+        soulStorage = supplier;
+    }
 
     public static MenuType<NetworkEnergizerContainerMenu> getNetworkEnergizer() {
         return requireNonNull(networkEnergizer).get();

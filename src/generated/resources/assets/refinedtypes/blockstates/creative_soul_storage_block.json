@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "refinedtypes:block/soul_storage_block/creative_soul_storage_block"
+    }
+  }
+}

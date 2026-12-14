@@ -53,6 +53,46 @@
     {
       "id": "refinedtypes:creative_essentia_storage_block",
       "required": false
+    },
+    {
+      "id": "refinedtypes:1k_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:8k_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:64k_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:512k_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:4096k_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:32768k_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:262144k_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:2097152k_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:infinite_soul_storage_block",
+      "required": false
+    },
+    {
+      "id": "refinedtypes:creative_soul_storage_block",
+      "required": false
     }
   ]
 }
